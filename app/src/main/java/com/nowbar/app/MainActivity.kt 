@@ -1,3 +1,4 @@
+
 package com.nowbar.app
 
 import android.Manifest
@@ -15,7 +16,7 @@ class MainActivity : AppCompatActivity() {
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { _ ->
+    ) {
         startNowBarService()
     }
 
@@ -24,13 +25,17 @@ class MainActivity : AppCompatActivity() {
 
         val startButton = Button(this).apply {
             text = "Start Nowbar Service"
-            setOnClickListener { ensurePermissionsAndStart() }
+            setOnClickListener {
+                ensurePermissionsAndStart()
+            }
         }
 
         val stopButton = Button(this).apply {
             text = "Stop Nowbar Service"
             setOnClickListener {
-                stopService(Intent(this@MainActivity, NowBarService::class.java))
+                stopService(
+                    Intent(this@MainActivity, NowBarService::class.java)
+                )
             }
         }
 
@@ -50,8 +55,11 @@ class MainActivity : AppCompatActivity() {
                 add(Manifest.permission.POST_NOTIFICATIONS)
             }
             add(Manifest.permission.RECORD_AUDIO)
-        }.filter { permission ->
-            ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED
+        }.filter {
+            ContextCompat.checkSelfPermission(
+                this,
+                it
+            ) != PackageManager.PERMISSION_GRANTED
         }
 
         if (needed.isEmpty()) {

@@ -1,3 +1,4 @@
+
 package com.nowbar.app
 
 import android.app.Notification
@@ -25,7 +26,12 @@ class NowBarService : Service() {
         createNotificationChannel()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    override fun onStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int
+    ): Int {
+
         if (intent?.action == ACTION_STOP) {
             stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
@@ -60,30 +66,39 @@ class NowBarService : Service() {
             ).apply {
                 description = "Ongoing status notification for Nowbar"
             }
+
             val manager = getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(channel)
         }
     }
 
     private fun buildNowBarNotification(): Notification {
+
         val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            setFlags(
+                Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                Intent.FLAG_ACTIVITY_CLEAR_TOP
+            )
         }
+
         val openPendingIntent = PendingIntent.getActivity(
             this,
             0,
             openIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_IMMUTABLE or
+                PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         val stopIntent = Intent(this, NowBarService::class.java).apply {
             action = ACTION_STOP
         }
+
         val stopPendingIntent = PendingIntent.getService(
             this,
             1,
             stopIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+            PendingIntent.FLAG_IMMUTABLE or
+                PendingIntent.FLAG_UPDATE_CURRENT
         )
 
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
@@ -93,17 +108,22 @@ class NowBarService : Service() {
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setContentIntent(openPendingIntent)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", stopPendingIntent)
+            .addAction(
+                android.R.drawable.ic_menu_close_clear_cancel,
+                "Stop",
+                stopPendingIntent
+            )
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
 
-        // Android 16 (API 36) promoted ongoing notification flag when compiling against API 36+
         if (Build.VERSION.SDK_INT >= 36) {
             try {
-                val builderClass = builder.javaClass
-                val method = builderClass.getMethod("setRequestPromotedOngoing", Boolean::class.javaPrimitiveType)
+                val method = builder.javaClass.getMethod(
+                    "setRequestPromotedOngoing",
+                    Boolean::class.javaPrimitiveType
+                )
                 method.invoke(builder, true)
             } catch (_: ReflectiveOperationException) {
-                // Safe fallback when compileSdk is below 36
+                // Safe fallback
             }
         }
 
@@ -114,10 +134,14 @@ class NowBarService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             return 0
         }
+
         var serviceType = 0
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            serviceType = serviceType or ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
+            serviceType = serviceType or
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
         }
+
         return serviceType
     }
 }

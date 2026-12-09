@@ -39,13 +39,12 @@ class NowBarService : Service() {
         }
 
         val notification = buildNowBarNotification()
-        val foregroundServiceType = resolveForegroundServiceType()
 
         ServiceCompat.startForeground(
             this,
             NOTIFICATION_ID,
             notification,
-            foregroundServiceType
+            resolveForegroundServiceType()
         )
 
         return START_STICKY
@@ -53,12 +52,9 @@ class NowBarService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onDestroy() {
-        super.onDestroy()
-    }
-
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 "Nowbar Live Status",
@@ -67,29 +63,30 @@ class NowBarService : Service() {
                 description = "Ongoing status notification for Nowbar"
             }
 
-            val manager = getSystemService(NotificationManager::class.java)
-            manager?.createNotificationChannel(channel)
+            getSystemService(NotificationManager::class.java)
+                ?.createNotificationChannel(channel)
         }
     }
 
     private fun buildNowBarNotification(): Notification {
 
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            setFlags(
-                Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                Intent.FLAG_ACTIVITY_CLEAR_TOP
+        val openIntent = packageManager
+            .getLaunchIntentForPackage(packageName)
+
+        val openPendingIntent = openIntent?.let {
+            PendingIntent.getActivity(
+                this,
+                0,
+                it,
+                PendingIntent.FLAG_IMMUTABLE or
+                    PendingIntent.FLAG_UPDATE_CURRENT
             )
         }
 
-        val openPendingIntent = PendingIntent.getActivity(
+        val stopIntent = Intent(
             this,
-            0,
-            openIntent,
-            PendingIntent.FLAG_IMMUTABLE or
-                PendingIntent.FLAG_UPDATE_CURRENT
-        )
-
-        val stopIntent = Intent(this, NowBarService::class.java).apply {
+            NowBarService::class.java
+        ).apply {
             action = ACTION_STOP
         }
 
@@ -101,20 +98,27 @@ class NowBarService : Service() {
                 PendingIntent.FLAG_UPDATE_CURRENT
         )
 
-        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(
+            this,
+            CHANNEL_ID
+        )
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle("Nowbar Active")
             .setContentText("Running ongoing live status")
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentIntent(openPendingIntent)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
                 "Stop",
                 stopPendingIntent
             )
-            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
 
+        if (openPendingIntent != null) {
+            builder.setContentIntent(openPendingIntent)
+        }
+
+        // Android 16 promoted ongoing notification support
         if (Build.VERSION.SDK_INT >= 36) {
             try {
                 val method = builder.javaClass.getMethod(
@@ -123,7 +127,7 @@ class NowBarService : Service() {
                 )
                 method.invoke(builder, true)
             } catch (_: ReflectiveOperationException) {
-                // Safe fallback
+                // Continue without promotion if unavailable
             }
         }
 
@@ -131,6 +135,7 @@ class NowBarService : Service() {
     }
 
     private fun resolveForegroundServiceType(): Int {
+
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             return 0
         }

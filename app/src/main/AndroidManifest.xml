@@ -1,45 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>  <manifest xmlns:android="http://schemas.android.com/apk/res/android">  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />  
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />  
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />  
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />  
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />  
+<uses-permission android:name="android.permission.RECORD_AUDIO" />  
+<uses-permission android:name="android.permission.VIBRATE" />  
 
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<application  
+    android:allowBackup="true"  
+    android:label="Nowbar"  
+    android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">  
 
-    <!-- Permissions -->
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
-    <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.VIBRATE" />
+    <activity  
+        android:name=".MainActivity"  
+        android:exported="true">  
+        <intent-filter>  
+            <action android:name="android.intent.action.MAIN" />  
+            <category android:name="android.intent.category.LAUNCHER" />  
+        </intent-filter>  
+    </activity>  
 
-    <application
-        android:allowBackup="true"
-        android:label="Nowbar"
-        android:theme="@style/Theme.AppCompat.DayNight.NoActionBar">
+    <service  
+        android:name=".NowBarService"  
+        android:exported="false"  
+        android:foregroundServiceType="specialUse|mediaPlayback|microphone" />  
 
-        <!-- Main Activity -->
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
-
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
-        </activity>
-
-        <!-- Nowbar Foreground Service -->
-        <service
-            android:name=".NowBarService"
-            android:exported="false"
-            android:foregroundServiceType="specialUse|mediaPlayback|microphone">
-
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="User-requested ongoing Nowbar status notification" />
-
-        </service>
-
-    </application>
+</application>
 
 </manifest>
